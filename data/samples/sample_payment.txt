@@ -1,0 +1,11 @@
+PAYMENT REQUIREMENTS — Page 1 of 2
+
+3.2.1 An authenticated customer shall submit a payment amount from 1 to 10000.
+The amount must be numeric-only and the payment date must use a valid date format.
+3.2.2 The card number must contain exactly 16 characters and cannot be empty.
+3.2.3 If payment processing fails, the system must retry after 3 failed attempts.
+3.2.4 The payment flow should be robust, secure, and appropriate.
+3.2.5 The payment confirmation should be quick and reliable for every customer.
+
+PAYMENT REQUIREMENTS — Page 2 of 2
+3.2.6 The system must reject a payment greater than 5000 and accept an amount at most 5000.

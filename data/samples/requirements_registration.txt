@@ -1,0 +1,2 @@
+FR-101: The system shall allow a visitor to create an account using a unique email address and a password of at least 8 characters.
+FR-102: The system must reject an email address that is already registered.

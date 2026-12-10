@@ -1,0 +1,2 @@
+FR-201: An authenticated customer shall transfer an amount from 1 to 10000 inclusive between active accounts.
+FR-202: If the source account has insufficient funds, the system must reject the transfer and leave both balances unchanged.

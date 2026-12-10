@@ -1,0 +1,7 @@
+AUTHENTICATION REQUIREMENTS
+
+REQ-001: The system shall accept a valid email address and a password of 8 to 16 characters.
+    The password is checked before a session is created.
+FR-2: The system must lock the account after 3 failed attempts.
+FR-3: The system should provide a fast, user-friendly sign-in experience.
+FR-4: The system should make account recovery easy and secure.

@@ -1,0 +1,35 @@
+{
+  "name": "Phase 3 representative requirements",
+  "version": "1.0.0",
+  "methodology": "Requirements and expected cases were written and reviewed manually from representative acceptance-criteria patterns. Expected cases are not produced by the generator or any AI service.",
+  "requirements": [
+    {"id": "BANK-001", "domain": "banking", "category": "functional", "text": "The transfer service must reject an amount greater than 5000."},
+    {"id": "BANK-002", "domain": "banking", "category": "non-functional", "text": "The banking dashboard should respond within 2 seconds."},
+    {"id": "BANK-003", "domain": "banking", "category": "functional", "text": "The account must lock after 3 failed login attempts."},
+    {"id": "SHOP-001", "domain": "e-commerce", "category": "functional", "text": "The cart must accept a quantity from 1 to 10."},
+    {"id": "SHOP-002", "domain": "e-commerce", "category": "functional", "text": "The checkout must reject an expired card number."},
+    {"id": "AUTH-001", "domain": "authentication", "category": "functional", "text": "The system must accept a valid email address."},
+    {"id": "AUTH-002", "domain": "authentication", "category": "functional", "text": "The password must be 8 to 16 characters."},
+    {"id": "STU-001", "domain": "student-management", "category": "functional", "text": "The registrar must store a student name and enrollment date."},
+    {"id": "STU-002", "domain": "student-management", "category": "ambiguous", "text": "The student portal should be easy to use."},
+    {"id": "HEALTH-001", "domain": "healthcare", "category": "functional", "text": "The clinic must require a patient identifier."},
+    {"id": "BOOK-001", "domain": "booking", "category": "functional", "text": "The booking service must prevent a reservation for an unavailable date."},
+    {"id": "BOOK-002", "domain": "booking", "category": "functional", "text": "The booking service must allow a date from today through 30 days from today."}
+  ],
+  "expected_cases": [
+    {"id": "GT-BANK-001-P", "requirement_id": "BANK-001", "title": "Reject transfer above maximum amount", "preconditions": ["A transfer form is open"], "steps": ["Enter an amount greater than 5000", "Submit the transfer"], "expected_result": "The transfer is rejected with a validation error.", "category": "negative"},
+    {"id": "GT-BANK-001-B", "requirement_id": "BANK-001", "title": "Accept transfer at maximum amount", "preconditions": ["A transfer form is open"], "steps": ["Enter an amount of 5000", "Submit the transfer"], "expected_result": "The transfer is accepted at the maximum stated amount.", "category": "boundary"},
+    {"id": "GT-BANK-003-E", "requirement_id": "BANK-003", "title": "Lock account at failed attempt threshold", "preconditions": ["A registered account exists"], "steps": ["Submit three invalid passwords"], "expected_result": "The account is locked after the third failed attempt.", "category": "edge"},
+    {"id": "GT-SHOP-001-B1", "requirement_id": "SHOP-001", "title": "Accept minimum cart quantity", "preconditions": ["A product is available"], "steps": ["Set quantity to 1", "Add the product to the cart"], "expected_result": "The cart accepts the product quantity.", "category": "boundary"},
+    {"id": "GT-SHOP-001-B2", "requirement_id": "SHOP-001", "title": "Reject quantity above maximum", "preconditions": ["A product is available"], "steps": ["Set quantity to 11", "Add the product to the cart"], "expected_result": "The cart rejects the quantity with a validation error.", "category": "negative"},
+    {"id": "GT-SHOP-002-N", "requirement_id": "SHOP-002", "title": "Reject expired payment card", "preconditions": ["Checkout contains an item"], "steps": ["Enter an expired card", "Submit payment"], "expected_result": "Checkout rejects the expired card.", "category": "negative"},
+    {"id": "GT-AUTH-001-P", "requirement_id": "AUTH-001", "title": "Accept valid email", "preconditions": ["Registration is open"], "steps": ["Enter a valid email", "Submit the form"], "expected_result": "The email is accepted.", "category": "positive"},
+    {"id": "GT-AUTH-001-N", "requirement_id": "AUTH-001", "title": "Reject malformed email", "preconditions": ["Registration is open"], "steps": ["Enter an invalid email", "Submit the form"], "expected_result": "The form rejects the email with a validation error.", "category": "negative"},
+    {"id": "GT-AUTH-002-B1", "requirement_id": "AUTH-002", "title": "Accept password at minimum length", "preconditions": ["Password entry is visible"], "steps": ["Enter an 8-character password"], "expected_result": "The password meets the length requirement.", "category": "boundary"},
+    {"id": "GT-STU-001-P", "requirement_id": "STU-001", "title": "Store student enrollment details", "preconditions": ["Registrar form is open"], "steps": ["Enter the student name and enrollment date", "Save the student"], "expected_result": "The student record is stored.", "category": "positive"},
+    {"id": "GT-HEALTH-001-N", "requirement_id": "HEALTH-001", "title": "Reject missing patient identifier", "preconditions": ["Patient form is open"], "steps": ["Leave the patient identifier blank", "Save the patient"], "expected_result": "The patient record is rejected with a required-field error.", "category": "negative"},
+    {"id": "GT-BOOK-001-N", "requirement_id": "BOOK-001", "title": "Reject unavailable booking date", "preconditions": ["The date is unavailable"], "steps": ["Select the unavailable date", "Confirm the reservation"], "expected_result": "The reservation is rejected.", "category": "negative"},
+    {"id": "GT-BOOK-002-B1", "requirement_id": "BOOK-002", "title": "Accept booking at 30-day boundary", "preconditions": ["Booking calendar is open"], "steps": ["Select the date 30 days from today", "Confirm the booking"], "expected_result": "The date is accepted.", "category": "boundary"},
+    {"id": "GT-BOOK-002-E", "requirement_id": "BOOK-002", "title": "Reject booking beyond permitted window", "preconditions": ["Booking calendar is open"], "steps": ["Select a date 31 days from today"], "expected_result": "The date is rejected as outside the booking window.", "category": "edge"}
+  ]
+}

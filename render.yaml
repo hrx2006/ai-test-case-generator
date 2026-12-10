@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: ai-test-case-generator
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: false
+    disk:
+      name: tcgen-persistent-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: AUTH_DB_PATH
+        value: /var/data/tcgen_auth.sqlite3
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: EMAIL_DELIVERY_MODE
+        value: smtp
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: AUTH_REQUIRE_EMAIL_VERIFICATION
+        value: "false"
+      - key: TESSERACT_CMD
+        value: /usr/bin/tesseract
+      - key: AI_BACKEND
+        value: "off"
+      - key: AI_ENABLED
+        value: "false"

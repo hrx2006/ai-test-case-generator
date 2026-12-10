@@ -1,0 +1,38 @@
+[
+  {
+    "tc_id": "TC-0001",
+    "requirement_id": "FR-101",
+    "title": "Create an account with a unique email and valid password",
+    "type": "functional",
+    "preconditions": ["The email address is not registered"],
+    "steps": ["Submit a unique email address and a password with at least 8 characters"],
+    "test_data": {"email": "new.user@example.com", "password": "ValidPass123"},
+    "expected_result": "The account is created successfully.",
+    "priority": "High",
+    "source": "algorithm"
+  },
+  {
+    "tc_id": "TC-0002",
+    "requirement_id": "FR-101",
+    "title": "Reject a password shorter than 8 characters",
+    "type": "boundary",
+    "preconditions": ["The email address is not registered"],
+    "steps": ["Submit a unique email address and a 7-character password"],
+    "test_data": {"email": "new.user@example.com", "password": "Abc1234"},
+    "expected_result": "The account is not created and a password length validation message is shown.",
+    "priority": "High",
+    "source": "algorithm"
+  },
+  {
+    "tc_id": "TC-0003",
+    "requirement_id": "FR-102",
+    "title": "Reject an already registered email address",
+    "type": "negative",
+    "preconditions": ["The email address is already registered"],
+    "steps": ["Submit the registered email address and a valid password"],
+    "test_data": {"email": "existing.user@example.com", "password": "ValidPass123"},
+    "expected_result": "The account is not created and the duplicate email is reported.",
+    "priority": "High",
+    "source": "algorithm"
+  }
+]

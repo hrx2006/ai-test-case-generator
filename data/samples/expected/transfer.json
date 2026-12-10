@@ -1,0 +1,50 @@
+[
+  {
+    "tc_id": "TC-0001",
+    "requirement_id": "FR-201",
+    "title": "Transfer the minimum allowed amount",
+    "type": "boundary",
+    "preconditions": ["Customer is authenticated", "Both accounts are active", "Source balance is sufficient"],
+    "steps": ["Transfer amount 1 from the source account to the destination account"],
+    "test_data": {"amount": 1, "source_status": "active", "destination_status": "active"},
+    "expected_result": "The transfer succeeds and both account balances are updated correctly.",
+    "priority": "High",
+    "source": "algorithm"
+  },
+  {
+    "tc_id": "TC-0002",
+    "requirement_id": "FR-201",
+    "title": "Transfer the maximum allowed amount",
+    "type": "boundary",
+    "preconditions": ["Customer is authenticated", "Both accounts are active", "Source balance is at least 10000"],
+    "steps": ["Transfer amount 10000 from the source account to the destination account"],
+    "test_data": {"amount": 10000, "source_status": "active", "destination_status": "active"},
+    "expected_result": "The transfer succeeds and both account balances are updated correctly.",
+    "priority": "High",
+    "source": "algorithm"
+  },
+  {
+    "tc_id": "TC-0003",
+    "requirement_id": "FR-201",
+    "title": "Reject an amount below the allowed minimum",
+    "type": "boundary",
+    "preconditions": ["Customer is authenticated", "Both accounts are active"],
+    "steps": ["Attempt to transfer amount 0"],
+    "test_data": {"amount": 0},
+    "expected_result": "The transfer is rejected because the amount is outside the allowed range.",
+    "priority": "High",
+    "source": "algorithm"
+  },
+  {
+    "tc_id": "TC-0004",
+    "requirement_id": "FR-202",
+    "title": "Reject a transfer when source funds are insufficient",
+    "type": "negative",
+    "preconditions": ["Customer is authenticated", "Both accounts are active"],
+    "steps": ["Attempt a transfer larger than the source account balance"],
+    "test_data": {"amount": 100, "source_balance": 99},
+    "expected_result": "The transfer is rejected and both balances remain unchanged.",
+    "priority": "High",
+    "source": "algorithm"
+  }
+]

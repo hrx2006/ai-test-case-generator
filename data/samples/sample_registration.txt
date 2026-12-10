@@ -1,0 +1,8 @@
+ACCOUNT REGISTRATION
+
+1.1 The visitor must provide an email address and phone number.
+1.2 Age must be between 18 and 60 years.
+1.3 The account type must be one of personal, business, or student.
+1.4 Phone number must use a valid phone format.
+1.5 Registration should be easy and intuitive for new users.
+1.6 The system should provide an efficient and seamless registration flow.

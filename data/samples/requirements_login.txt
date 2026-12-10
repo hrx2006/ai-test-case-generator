@@ -1,0 +1,2 @@
+FR-001: The system shall allow a registered user to sign in with a valid email address and password.
+FR-002: If the password is invalid, the system must show an error and must not create a session.

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7fa">
+  <meta name="description" content="Turn software requirements into traceable, reviewable test cases and coverage reports.">
+  <title>TestCase Studio — AI Test Case Generator</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <section id="auth-screen" class="auth-screen" aria-labelledby="auth-title">
+    <a class="auth-brand" href="/" aria-label="TestCase Studio home">
+      <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
+      <span>TestCase Studio</span>
+    </a>
+    <div class="auth-panel">
+      <div class="auth-eyebrow">SOFTWARE QUALITY WORKSPACE</div>
+      <h1 id="auth-title">Welcome back</h1>
+      <p id="auth-description" class="auth-description">Turn product requirements into clear, reviewable test plans.</p>
+      <form id="auth-form" novalidate>
+        <label id="auth-name-wrap" class="auth-field hidden" for="auth-name">Your name
+          <input id="auth-name" name="name" type="text" autocomplete="name" maxlength="80" placeholder="Full name">
+        </label>
+        <label class="auth-field" for="auth-email">Email address
+          <input id="auth-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+        </label>
+        <label class="auth-field" for="auth-password">Password
+          <input id="auth-password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="At least 8 characters">
+        </label>
+        <label id="auth-token-wrap" class="auth-field hidden" for="auth-token">Recovery or verification token
+          <input id="auth-token" name="token" type="text" autocomplete="one-time-code" maxlength="256" placeholder="Paste the token from your email">
+        </label>
+        <div id="auth-error" class="auth-error hidden" role="alert" aria-live="polite"></div>
+        <button id="auth-submit" class="auth-submit" type="submit">Sign in</button>
+      </form>
+      <p id="auth-switch" class="auth-switch">New to TestCase Studio? <button id="auth-switch-button" type="button">Create an account</button></p>
+      <p id="auth-recovery" class="auth-switch"><button id="forgot-password-button" type="button">Forgot your password?</button></p>
+      <p class="auth-footnote">Your workspace is private to this installation.</p>
+    </div>
+  </section>
+
+  <div class="app-shell hidden" id="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="TestCase Studio home">
+        <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
+        <span>TestCase Studio</span>
+      </a>
+      <div class="sidebar-section-label">WORKFLOW</div>
+      <nav class="side-nav" aria-label="Workspace views">
+        <button type="button" class="side-nav-item active" id="nav-workspace" data-view="workspace" aria-current="page"><span class="nav-icon" aria-hidden="true">▤</span><span>Test generation</span></button>
+        <button type="button" class="side-nav-item" id="nav-projects" data-view="projects"><span class="nav-icon" aria-hidden="true">◫</span><span>Saved projects</span><span id="projects-nav-count" class="nav-pill">0</span></button>
+        <button type="button" class="side-nav-item" id="nav-evaluation" data-view="evaluation"><span class="nav-icon" aria-hidden="true">◌</span><span>Quality review</span></button>
+      </nav>
+
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-section-label">1 · ADD REQUIREMENTS</div>
+      <label class="dropzone" id="dropzone" for="file-input">
+        <span class="upload-glyph">↑</span>
+        <strong>Drop a requirements file</strong>
+        <small>or <u>browse your computer</u></small>
+        <span class="file-types">TXT or PDF <i>·</i> up to 10 MB</span>
+      </label>
+      <input id="file-input" type="file" accept=".txt,.pdf,text/plain,application/pdf" hidden>
+      <div class="selected-file hidden" id="selected-file"></div>
+      <label class="field-label" for="sample-select">Or start with a sample</label>
+      <select id="sample-select" class="select-control"><option value="">Choose a sample…</option></select>
+
+      <section id="ai-enhancement-section" class="ai-enhancement-section hidden" aria-label="AI assistance">
+        <div class="sidebar-divider"></div>
+        <div class="ai-heading"><span class="sidebar-section-label">OPTIONAL AI ASSISTANCE</span><span class="ai-spark">✦</span></div>
+        <div class="ai-switch-row">
+          <span><strong>Suggest extra scenarios</strong><small id="ai-mode-note">Uses your configured AI provider</small></span>
+          <label class="switch"><input id="ai-toggle" type="checkbox" disabled><span class="slider"></span></label>
+        </div>
+        <div class="backend-line"><span class="status-dot"></span><span>Service</span><strong id="backend-name">checking…</strong></div>
+      </section>
+      <button id="review-requirements-button" class="secondary-button" disabled>Review requirements</button>
+      <button id="generate-button" class="primary-button" disabled><span class="button-icon">✳</span> Generate test cases <span class="button-arrow">↗</span></button>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>Workspace</span><b>/</b><strong id="breadcrumb-current">Test generation</strong></div>
+        <div class="topbar-right">
+          <div class="mobile-view-switch" role="tablist" aria-label="Workspace navigation">
+            <button type="button" class="view-pill active" data-view="workspace">Generate</button>
+            <button type="button" class="view-pill" data-view="projects">Projects (<span id="projects-mobile-count">0</span>)</button>
+            <button type="button" class="view-pill" data-view="evaluation">Quality</button>
+          </div>
+          <span class="local-badge"><i></i> PRIVATE WORKSPACE</span>
+          <span id="current-user" class="current-user"></span>
+          <button id="logout-button" class="logout-button" type="button">Sign out</button>
+        </div>
+      </header>
+
+      <section id="workspace-view">
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> FROM REQUIREMENTS TO CONFIDENCE</div>
+          <h1>Build a test plan from your requirements</h1>
+          <p>Review what the product should do, generate traceable test cases, then refine and export a shareable test plan.</p>
+        </div>
+      </section>
+
+      <section class="dashboard-strip" aria-label="Workspace overview">
+        <div class="dashboard-intro"><span class="eyebrow-line"></span><div><strong>Your workspace</strong><small>Project activity at a glance</small></div></div>
+        <div class="dashboard-stat"><span>Saved projects</span><strong id="dashboard-project-count">—</strong><small>Across your workspace</small></div>
+        <div class="dashboard-stat"><span>Generated cases</span><strong id="dashboard-case-count">—</strong><small>Saved in projects</small></div>
+        <div class="dashboard-stat"><span>Requirements</span><strong id="dashboard-requirement-count">—</strong><small>Ready for coverage review</small></div>
+        <button id="dashboard-projects-button" class="secondary-button" type="button">View projects <span aria-hidden="true">→</span></button>
+      </section>
+
+      <section id="message-area" class="message-area" aria-live="polite"></section>
+      <section id="progress-panel" class="progress-panel hidden" aria-live="polite"><span class="spinner"></span><div><strong id="progress-title">Working through your requirements…</strong><small id="progress-detail">Extracting sections and constraints</small></div><span class="progress-dots">•••</span></section>
+      <section id="extraction-summary" class="extraction-summary hidden" aria-live="polite"></section>
+      <section id="requirements-preview" class="requirements-preview hidden" aria-labelledby="requirements-preview-title">
+        <div class="panel-heading"><div><h3 id="requirements-preview-title">Extracted requirements</h3><p>Review the source text and identifiers before generating test cases.</p></div><button id="close-requirements-preview" class="secondary-button" type="button">Close</button></div>
+        <div id="requirements-preview-list" class="requirements-preview-list"></div>
+      </section>
+
+      <section id="empty-state" class="empty-state">
+        <div class="empty-illustration"><div class="paper-back"></div><div class="paper-front"><span></span><span></span><span></span><i>✓</i></div><div class="empty-spark spark-a">✦</div><div class="empty-spark spark-b">✧</div></div>
+        <h2>Start with a requirements document</h2>
+        <p>Add a TXT or PDF requirements document, or choose a sample from the left panel. Each test case stays linked to its source.</p>
+      </section>
+
+      <section id="results-area" class="results-area hidden">
+        <div class="result-heading">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> <span id="project-status-badge">TEST PLAN READY</span></div>
+            <div class="result-title-row">
+              <h2 id="result-title">Your test suite</h2>
+              <button id="rename-project-button" class="icon-text-button hidden" type="button" title="Rename project">✎ Rename</button>
+            </div>
+            <p id="result-subtitle">Review, refine, then save or export.</p>
+          </div>
+          <div class="result-actions">
+            <button id="save-project-button" class="secondary-button save-button" type="button">Save project</button>
+            <button id="save-as-new-button" class="secondary-button hidden" type="button">Save as new</button>
+            <button id="reset-button" class="secondary-button" type="button">↺ Reset edits</button>
+            <button id="download-main" class="download-button" type="button">Export suite <span>↓</span></button>
+          </div>
+        </div>
+
+        <form id="save-project-panel" class="save-project-panel hidden" novalidate>
+          <div class="save-panel-copy">
+            <strong id="save-panel-heading">Save project to your workspace</strong>
+            <small>Keeps the requirements, reviewed cases, and coverage together.</small>
+          </div>
+          <div class="save-panel-controls">
+            <input id="project-title-input" class="project-title-input" type="text" maxlength="200" required placeholder="Enter a project name…">
+            <button id="confirm-save-project" class="download-button" type="submit">Save</button>
+            <button id="cancel-save-project" class="secondary-button" type="button">Cancel</button>
+          </div>
+        </form>
+
+        <div class="metric-grid" id="metric-grid"></div>
+        <nav class="tabs" id="tabs" aria-label="Test suite sections">
+          <button class="tab active" data-tab="cases">Test cases <span id="case-tab-count">0</span></button>
+          <button class="tab" data-tab="coverage">Coverage</button>
+          <button class="tab" data-tab="traceability">Traceability</button>
+          <button class="tab" data-tab="review">Needs review <span id="review-tab-count">0</span></button>
+          <button class="tab" data-tab="audit">Generation audit</button>
+          <button class="tab ai-tab hidden" data-tab="ai">AI suggestions <span class="tab-spark">✦</span></button>
+        </nav>
+
+        <section id="panel-cases" class="tab-panel active">
+          <div class="panel-heading"><div><h3>Test cases</h3><p>Select any field to refine it. Save your project to keep changes.</p></div><button id="add-case" class="secondary-button add-button">＋ Add case</button></div>
+          <div class="filter-bar">
+            <label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Search title, steps, test data…"></label>
+            <select id="filter-type" class="filter-select"><option value="">All types</option></select>
+            <select id="filter-priority" class="filter-select"><option value="">All priorities</option></select>
+            <select id="filter-source" class="filter-select"><option value="">All methods</option></select>
+            <select id="filter-req" class="filter-select"><option value="">All requirements</option></select>
+          </div>
+          <div class="table-wrap">
+            <table class="case-table"><thead><tr>
+              <th>CASE ID</th><th>REQUIREMENT</th><th>TITLE</th><th>TYPE</th><th>PRECONDITIONS</th><th>STEPS</th><th>TEST DATA</th><th>EXPECTED RESULT</th><th>PRIORITY</th><th>METHOD</th><th></th>
+            </tr></thead><tbody id="case-table-body"></tbody></table>
+          </div>
+          <div class="table-footer"><span id="visible-case-count">0 cases</span><span><i class="legend-ai"></i> AI suggestion <i class="legend-edited"></i> Edited this session</span></div>
+          <div id="validation-errors" class="validation-errors hidden"></div>
+          <div class="export-strip"><div><strong>Ready to share?</strong><small>Exports reflect the current edited table.</small></div><div class="export-buttons"><button data-export="xlsx">Excel <span>↧</span></button><button data-export="csv">CSV <span>↧</span></button><button data-export="json">JSON <span>↧</span></button></div></div>
+        </section>
+
+        <section id="panel-coverage" class="tab-panel hidden"><div class="panel-heading"><div><h3>Coverage overview</h3><p>Requirements needing clarification are excluded from the eligible coverage denominator.</p></div></div><div class="coverage-layout"><div class="chart-card"><div class="card-title"><div><h4>Cases by type</h4><small>Distribution across generated tests</small></div><span class="card-icon teal">◒</span></div><div id="type-chart" class="bar-chart"></div></div><div class="chart-card"><div class="card-title"><div><h4>Cases by priority</h4><small>Where review effort is concentrated</small></div><span class="card-icon violet">⌁</span></div><div id="priority-chart" class="bar-chart"></div></div></div><div class="coverage-bottom"><div class="list-card"><h4>Weak coverage <small>one test case</small></h4><div id="weak-list"></div></div><div class="list-card"><h4>Uncovered requirements</h4><div id="uncovered-list"></div></div></div></section>
+
+        <section id="panel-traceability" class="tab-panel hidden"><div class="panel-heading"><div><h3>Requirement traceability</h3><p>Every generated test stays connected to its source requirement.</p></div><span class="table-count" id="trace-count">0 requirements</span></div><div id="trace-table" class="data-table"></div></section>
+        <section id="panel-review" class="tab-panel hidden"><div class="panel-heading"><div><h3>Needs review</h3><p>These requirements contain vague or unmeasurable wording. No cases were guessed for them.</p></div></div><div id="review-list" class="review-grid"></div></section>
+        <section id="panel-audit" class="tab-panel hidden"><div class="panel-heading"><div><h3>Generation audit</h3><p>Cases removed by deduplication and records rejected by validation.</p></div></div><div id="audit-list" class="data-table"></div></section>
+        <section id="panel-ai" class="tab-panel hidden"><div class="panel-heading"><div><h3>AI suggestions</h3><p>Review additional scenarios suggested by your configured provider.</p></div></div><div id="ai-stats" class="ai-stat-grid"></div><div id="ai-warnings" class="warning-list"></div></section>
+      </section>
+      </section>
+
+      <section id="projects-view" class="projects-view hidden" aria-labelledby="projects-heading">
+      <section class="hero projects-hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> YOUR WORK</div>
+            <h1 id="projects-heading">Saved projects</h1>
+            <p>Reopen saved test suites to continue editing, reviewing coverage, and exporting updated reports.</p>
+          </div>
+          <div class="projects-toolbar">
+            <label class="sort-control-wrap" for="projects-sort">
+              <span>Sort by</span>
+              <select id="projects-sort" class="filter-select">
+                <option value="updated_at:desc">Recently updated</option>
+                <option value="created_at:desc">Newest created</option>
+                <option value="title:asc">Title (A–Z)</option>
+              </select>
+            </label>
+            <label class="project-search" for="projects-search"><span aria-hidden="true">⌕</span><input id="projects-search" type="search" placeholder="Search projects…" maxlength="200"></label>
+            <button id="refresh-projects-button" class="secondary-button" type="button">↻ Refresh</button>
+            <button id="new-generation-button" class="download-button" type="button">＋ New generation</button>
+          </div>
+        </section>
+
+        <section id="projects-message" class="message-area" aria-live="polite"></section>
+
+        <section id="projects-loading" class="progress-panel hidden" aria-live="polite">
+          <span class="spinner"></span>
+          <div><strong>Loading your saved projects…</strong><small>Fetching projects from your workspace</small></div>
+        </section>
+
+        <section id="projects-empty" class="empty-state hidden">
+          <h2>No saved projects yet</h2>
+          <p>Generate test cases from a requirements document, review or edit them, and click <strong>Save project</strong> to store them here.</p>
+          <button class="text-button" id="projects-empty-cta" type="button">Go to test generation <span>→</span></button>
+        </section>
+
+        <div id="projects-list" class="projects-grid"></div>
+
+        <div id="projects-pagination" class="projects-pagination hidden">
+          <span id="projects-page-info" class="projects-page-info"></span>
+          <div class="pagination-buttons">
+            <button id="projects-prev" class="secondary-button" type="button">← Previous</button>
+            <button id="projects-next" class="secondary-button" type="button">Next →</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="evaluation-view" class="evaluation-view hidden" aria-labelledby="evaluation-heading">
+        <section class="hero">
+          <div class="hero-copy"><div class="eyebrow"><span class="eyebrow-line"></span> QUALITY REVIEW</div><h1 id="evaluation-heading">Measure test coverage quality</h1><p>Compare generated scenarios with a verified reference set to see what is covered and what may be missing.</p></div>
+          <div class="evaluation-toolbar"><label class="sort-control-wrap" for="evaluation-dataset"><span>Reference set</span><select id="evaluation-dataset" class="filter-select"></select></label><button id="evaluation-run-button" class="download-button" type="button">Run quality check</button></div>
+        </section>
+        <section id="evaluation-message" class="message-area" aria-live="polite"></section>
+        <section id="evaluation-loading" class="progress-panel hidden"><span class="spinner"></span><div><strong>Running evaluation…</strong><small>Generating cases and comparing verified scenarios</small></div></section>
+        <section id="evaluation-summary" class="evaluation-summary empty-list">Run a quality check to view the results.</section>
+        <section class="evaluation-details"><div class="list-card"><h4>Missing scenarios</h4><div id="evaluation-missing" class="data-table"></div></div><div class="list-card"><h4>False positives</h4><div id="evaluation-false-positives" class="data-table"></div></div><div class="list-card"><h4>Evaluation history</h4><div id="evaluation-history" class="data-table"></div></div></section>
+      </section>
+
+      <div id="delete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+        <div class="modal-card">
+          <div class="eyebrow"><span class="eyebrow-line"></span> CONFIRM DELETION</div>
+          <h3 id="delete-modal-title">Delete saved project?</h3>
+          <p id="delete-modal-text">This permanently removes the saved project and all of its edited test cases.</p>
+          <div class="modal-actions">
+            <button id="cancel-delete-project" class="secondary-button" type="button">Cancel</button>
+            <button id="confirm-delete-project" class="danger-button" type="button">Delete project</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>
