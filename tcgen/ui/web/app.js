@@ -119,26 +119,29 @@
     const registering = mode === "register";
     const recovery = mode === "forgot";
     const resetting = mode === "reset";
-    $("#auth-title").textContent = registering ? "Create your account" : recovery ? "Reset your password" : resetting ? "Choose a new password" : "Welcome back";
+    const verifying = mode === "verify";
+    $("#auth-title").textContent = registering ? "Create your account" : recovery ? "Reset your password" : resetting ? "Choose a new password" : verifying ? "Verify your email" : "Welcome back";
     $("#auth-description").textContent = registering
       ? "Create an account to build and review your test plans."
-      : recovery ? "If the address exists, we will send safe reset instructions." : resetting ? "Enter the one-time token and a new password." : "Turn product requirements into clear, reviewable test plans.";
+      : recovery ? "If the address exists, we will send safe reset instructions." : resetting ? "Enter the one-time token and a new password." : verifying ? "Enter the verification token sent to your email address." : "Turn product requirements into clear, reviewable test plans.";
     $("#auth-name-wrap").classList.toggle("hidden", !registering);
+    $("#auth-email").closest(".auth-field").classList.toggle("hidden", verifying);
+    $("#auth-email").required = !verifying;
     $("#auth-name").required = registering;
-    $("#auth-password").classList.toggle("hidden", recovery);
-    $("#auth-password").required = !recovery;
+    $("#auth-password").closest(".auth-field").classList.toggle("hidden", recovery || verifying);
+    $("#auth-password").required = !recovery && !verifying;
     $("#auth-password").autocomplete = registering || resetting ? "new-password" : "current-password";
-    $("#auth-token-wrap").classList.toggle("hidden", !resetting);
-    $("#auth-token").required = resetting;
-    $("#auth-submit").textContent = registering ? "Create account" : recovery ? "Send reset instructions" : resetting ? "Reset password" : "Sign in";
+    $("#auth-token-wrap").classList.toggle("hidden", !resetting && !verifying);
+    $("#auth-token").required = resetting || verifying;
+    $("#auth-submit").textContent = registering ? "Create account" : recovery ? "Send reset instructions" : resetting ? "Reset password" : verifying ? "Verify email" : "Sign in";
     $("#auth-switch").innerHTML = registering
       ? 'Already have an account? <button id="auth-switch-button" type="button">Sign in</button>'
-      : recovery || resetting
+      : recovery || resetting || verifying
         ? '<button id="auth-switch-button" type="button">Back to sign in</button>'
         : 'New to TestCase Studio? <button id="auth-switch-button" type="button">Create an account</button>';
-    $("#auth-recovery").classList.toggle("hidden", registering || recovery || resetting);
+    $("#auth-recovery").classList.toggle("hidden", registering || recovery || resetting || verifying);
     setAuthError();
-    $("#auth-switch-button").addEventListener("click", () => showAuth(registering ? "login" : recovery || resetting ? "login" : "register"), { once: true });
+    $("#auth-switch-button").addEventListener("click", () => showAuth(registering ? "login" : recovery || resetting || verifying ? "login" : "register"), { once: true });
     $("#forgot-password-button").onclick = () => showAuth("forgot");
   }
 
@@ -148,17 +151,19 @@
     const registering = state.authMode === "register";
     const recovery = state.authMode === "forgot";
     const resetting = state.authMode === "reset";
+    const verifying = state.authMode === "verify";
     const payload = {
       email: $("#auth-email").value.trim(),
       password: $("#auth-password").value,
     };
     if (registering) payload.display_name = $("#auth-name").value.trim();
     if (resetting) payload.token = $("#auth-token").value.trim();
+    if (verifying) { delete payload.email; delete payload.password; payload.token = $("#auth-token").value.trim(); }
     const button = $("#auth-submit");
     button.disabled = true;
-    button.textContent = registering ? "Creating account…" : recovery ? "Sending…" : resetting ? "Resetting…" : "Signing in…";
+    button.textContent = registering ? "Creating account…" : recovery ? "Sending…" : resetting ? "Resetting…" : verifying ? "Verifying…" : "Signing in…";
     try {
-      const endpoint = registering ? "/auth/register" : recovery ? "/auth/forgot-password" : resetting ? "/auth/reset-password" : "/auth/login";
+      const endpoint = registering ? "/auth/register" : recovery ? "/auth/forgot-password" : resetting ? "/auth/reset-password" : verifying ? "/auth/verify-email" : "/auth/login";
       const response = await fetch(endpoint, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
       });
@@ -171,12 +176,18 @@
       } else if (resetting) {
         showAuth("login");
         setAuthError("Password reset successfully. Sign in with your new password.");
+      } else if (verifying) {
+        showAuth("login");
+        setAuthError("Email verified. Sign in to continue.");
+      } else if (registering && result.email_verified === false) {
+        showAuth("verify");
+        setAuthError("Account created. Enter the verification token sent to your email.");
       } else await enterWorkspace(result);
     } catch (error) {
       setAuthError(error.message || "Could not connect to the local application.");
     } finally {
       button.disabled = false;
-      button.textContent = registering ? "Create account" : recovery ? "Send reset instructions" : resetting ? "Reset password" : "Sign in";
+      button.textContent = registering ? "Create account" : recovery ? "Send reset instructions" : resetting ? "Reset password" : verifying ? "Verify email" : "Sign in";
     }
   }
 

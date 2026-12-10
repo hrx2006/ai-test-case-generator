@@ -29,7 +29,7 @@ services:
       - key: SMTP_FROM
         sync: false
       - key: AUTH_REQUIRE_EMAIL_VERIFICATION
-        value: "false"
+        value: "true"
       - key: TESSERACT_CMD
         value: /usr/bin/tesseract
       - key: AI_BACKEND

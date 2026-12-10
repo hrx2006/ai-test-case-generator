@@ -6,7 +6,7 @@ Phase 4 adds login and recovery throttling, single-use expiring password-reset a
 
 Development mode does not send mail. Password recovery returns a development-only token in the API response so local testing is possible; production never returns it. Production deployments must set `EMAIL_DELIVERY_MODE=smtp`, SMTP credentials, HTTPS, and an explicit `CORS_ALLOWED_ORIGINS` list.
 
-Set `AUTH_REQUIRE_EMAIL_VERIFICATION=true` only after SMTP delivery is configured. Existing accounts migrate with `email_verified=1` for backward compatibility.
+The Render blueprint enables `AUTH_REQUIRE_EMAIL_VERIFICATION=true`. Verify SMTP delivery before inviting employees; existing accounts migrate with `email_verified=1` for backward compatibility.
 
 The session token remains HttpOnly and is never placed in browser storage or API responses. The JavaScript-readable cookie is only the CSRF token.
 

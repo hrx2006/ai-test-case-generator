@@ -42,7 +42,7 @@ Required in production:
 
 Optional:
 
-- `AUTH_REQUIRE_EMAIL_VERIFICATION=false` by default. Enable it only after SMTP delivery has been tested.
+- `AUTH_REQUIRE_EMAIL_VERIFICATION=true` is enabled by the Render blueprint. Verify SMTP delivery before inviting employees; new accounts must confirm their email before signing in.
 - `TESSERACT_CMD=/usr/bin/tesseract` is configured by the Render blueprint.
 - AI provider variables only when AI enhancement is intentionally enabled.
 
